@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>База знаний Good Point</title>
+  <link rel="stylesheet" href="styles.css?v=20261214085610">
+</head>
+<body>
+
+  <!-- ВХОД -->
+  <section id="login" class="login" hidden>
+    <form class="login__card" id="loginForm" autocomplete="off">
+      <img src="assets/logo.png" alt="Good Point" class="login__logo">
+      <h1 class="login__title">База знаний</h1>
+      <p class="login__text">Введите пароль, который вы получили от центра Good Point</p>
+      <p class="login__note" id="loginNote" hidden>Пароль к базе обновился — введите новый пароль, который вам прислал центр.</p>
+      <input class="input" type="password" id="password" placeholder="Пароль" aria-label="Пароль" required>
+      <p class="login__error" id="loginError" hidden>Неверный пароль. Проверьте раскладку и попробуйте ещё раз.</p>
+      <button class="btn btn--primary btn--wide" type="submit">Войти</button>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <header class="header">
+      <div class="container header__inner">
+        <a href="#" class="header__logo" data-action="top"><img src="assets/logo.png" alt="Good Point"></a>
+        <nav class="header__nav">
+          <a href="#sections" data-action="sections">Разделы</a>
+          <a href="#catalog" data-action="favorites">Избранное <span class="count" id="favCount"></span></a>
+        </nav>
+        <div class="header__right">
+          <a class="btn btn--primary btn--sm header__cta" href="https://good-point.ru" target="_blank" rel="noopener">Записаться на консультацию</a>
+          <button class="btn btn--ghost btn--sm" id="logout">Выйти</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Приветствие -->
+      <section class="container">
+        <div class="hero">
+          <div class="hero__text">
+            <h1 class="hero__title">База знаний<br>Good&nbsp;Point</h1>
+            <p class="hero__lead">Вы здесь — а значит, вы выбрали не искать ответы в одиночку, а опираться на проверенные знания и опыт специалистов.</p>
+            <p class="hero__desc">Мы — психологический центр Good Point. Вот уже 5 лет мы работаем с темами, которые напрямую влияют на качество жизни: эмоции, отношения, материнство, кризисы, самооценка, психическое здоровье. Теперь весь наш опыт для удобства собран в одном месте — для вас это знания и инструменты, которые дадут опору и улучшат состояние.</p>
+            <a href="#sections" class="btn btn--primary btn--lg" data-action="sections">Выбрать тему</a>
+          </div>
+          <div class="hero__art"><img src="assets/hero-folder.png" alt=""></div>
+        </div>
+      </section>
+
+      <!-- Как устроена -->
+      <section class="container block" id="sections">
+        <h2 class="h2">Как устроена база знаний</h2>
+        <p class="block__lead">Здесь вы найдёте материалы про самые частые и актуальные запросы, с которыми люди приходят к нам в работу. Каждая тема — в отдельном разделе, чтобы было удобно ориентироваться и возвращаться:</p>
+        <div class="tiles" id="tiles"></div>
+        <ul class="principles">
+          <li>Вы можете идти в любом порядке — выбирать тему, которая сейчас откликается сильнее всего</li>
+          <li>Сохранять важное, возвращаться, переслушивать</li>
+          <li>Проходить всё в своём темпе — доступ сохраняется навсегда</li>
+        </ul>
+      </section>
+
+      <section class="container block" id="recentBlock" hidden>
+        <h2 class="h3">Вы недавно открывали</h2>
+        <div class="recent" id="recent"></div>
+      </section>
+
+      <!-- Материалы -->
+      <section class="container block catalog" id="catalog">
+        <div class="catalog__head">
+          <h2 class="h2" id="catalogTitle">Все материалы</h2>
+          <label class="search">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input type="search" id="search" placeholder="Поиск по названию, описанию, ведущему" aria-label="Поиск">
+          </label>
+        </div>
+        <p class="catalog__desc" id="catalogDesc"></p>
+        <div class="chips" id="chips" aria-label="Разделы"></div>
+        <div id="results"></div>
+      </section>
+
+      <!-- Как пользоваться -->
+      <section class="container block">
+        <h2 class="h2">Как пользоваться базой</h2>
+        <div class="howto">
+          <div class="howto__col">
+            <ul class="dots">
+              <li>Откройте список разделов и выберите тему, которая сейчас для вас актуальна</li>
+              <li>Начните с начала раздела, если хотите двигаться по порядку, или слушайте то, что сейчас откликается больше всего — нет «правильного» маршрута</li>
+              <li>Дайте себе время: не спешите сразу послушать всё, иногда одна мысль уже требует осмысления и времени</li>
+            </ul>
+          </div>
+          <div class="howto__col howto__col--soft">
+            <p><b>Базу можно использовать как дополнительную опору, если вы уже в терапии:</b></p>
+            <ul class="dots">
+              <li>Возвращаться к темам между сессиями</li>
+              <li>Углубляться в то, что откликнулось на встрече с психологом</li>
+              <li>Брать упражнения как домашние практики</li>
+              <li>Лучше понимать свои реакции и процессы</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Что дальше -->
+      <section class="container block">
+        <div class="next">
+          <div class="next__text">
+            <h2 class="h2">Что дальше</h2>
+            <p>Если в процессе вы заметили, что с какой-то темой хочется поработать глубже, вы можете обратиться к нам за индивидуальной психологической поддержкой.</p>
+            <p>В нашей команде работают большие профессионалы с хорошим образованием, для которых человек на первом месте.</p>
+            <p>Если вам нужна помощь с выбором психолога под ваш запрос, напишите нашему менеджеру Жене <a href="https://t.me/goodpoint_admin" target="_blank" rel="noopener">@goodpoint_admin</a></p>
+          </div>
+          <div class="promo">
+            <p class="promo__label">Для участников базы знаний мы сделали отдельный промокод — он даёт скидку на первую консультацию с любым специалистом</p>
+            <button class="promo__code" id="promo" title="Скопировать">BAZA</button>
+            <span class="promo__hint" id="promoHint">нажмите, чтобы скопировать</span>
+            <a class="btn btn--primary" href="https://good-point.ru" target="_blank" rel="noopener">Записаться на консультацию</a>
+          </div>
+        </div>
+        <p class="outro">Пусть эта база станет для вас опорой — в сложные моменты и в точках роста.<br>Любые вопросы, отзывы, размышления можно написать нашему менеджеру Жене <a href="https://t.me/goodpoint_admin" target="_blank" rel="noopener">@goodpoint_admin</a></p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <span>© Good Point, психологический центр · <a href="https://good-point.ru" target="_blank" rel="noopener">good-point.ru</a></span>
+        <span>Материалы предназначены только для личного использования. Пожалуйста, не передавайте пароль и ссылки третьим лицам.</span>
+      </div>
+    </footer>
+  </div>
+
+  <dialog class="modal" id="modal">
+    <button class="modal__close" id="modalClose" aria-label="Закрыть">×</button>
+    <div id="modalBody"></div>
+  </dialog>
+
+  <script src="app.js?v=20261214085610"></script>
+</body>
+</html>
