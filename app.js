@@ -542,7 +542,7 @@
     syncPlayer();
     if (Date.now() - pl.lastSave > 5000) { pl.lastSave = Date.now(); savePos(); }
     const d = audio.duration;
-    if (isFinite(d)) for (const q of [25, 50, 75]) if (audio.currentTime / d * 100 >= q && !pl.marks.has(q)) { pl.marks.add(q); track("audio_progress", { id: pl.id, percent: q }); }
+    if (isFinite(d) && !pl.loading && audio.src !== SILENT) for (const q of [25, 50, 75]) if (audio.currentTime / d * 100 >= q && !pl.marks.has(q)) { pl.marks.add(q); track("audio_progress", { id: pl.id, percent: q }); }
   });
   audio.addEventListener("play", () => { if (audio.src !== SILENT && !pl.loading) track("audio_play", { id: pl.id }); syncPlayer(); });
   audio.addEventListener("pause", () => { savePos(); syncPlayer(); });
