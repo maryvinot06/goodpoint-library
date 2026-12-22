@@ -155,7 +155,7 @@
   const titleOf = (m) => m.title;
 
   /* ---------- Вход ---------- */
-  function showApp() { $("#login").hidden = true; $("#app").hidden = false; initVisit(); renderAll(); openFromHash(); }
+  function showApp() { $("#login").hidden = true; $("#app").hidden = false; initVisit(); renderAll(); initConsent(); track("visit"); openFromHash(); }
   $("#logout").addEventListener("click", () => { store.set("auth", null); location.replace(location.pathname); });
 
   /* ---------- «Новое»: материалы с датой added позже прошлого визита ---------- */
@@ -267,7 +267,7 @@
   function renderAll() { renderTiles(); renderChips(); renderResults(); renderRecent(); typo(document.body); }
 
   /* ---------- Карточка ---------- */
-  function openItem(id) {
+  function openItem(id, quiet) {
     const m = byId[id];
     if (!m) return;
     const a = action(m), fav = favorites.has(m.id);
@@ -301,6 +301,8 @@
     if (!modal.open) modal.showModal();
     modal.scrollTop = 0;
     try { history.replaceState(null, "", "#m/" + id); } catch {}
+    if (ymReady && !quiet) { try { ym(YM, "hit", location.pathname + "#m/" + id, { title: m.title }); } catch {} }
+    if (!quiet) track("open_item", { id, format: m.format || "" });
     store.set("recent", [id, ...store.get("recent", []).filter((x) => x !== id)].slice(0, 8));
   }
   const closeModal = () => { if ($("#modal").open) $("#modal").close(); };
@@ -345,7 +347,43 @@
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>',
     pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg>',
   };
-  function track(/* event, params */) {} // сюда подключится Яндекс Метрика
+  /* ---------- Статистика (Яндекс Метрика) ---------- */
+  // Номер счётчика подставляет сборка (GP_METRIKA). Метрика грузится только после согласия на cookie.
+  // Вебвизор выключен: он записывал бы расшифрованные материалы на серверы Яндекса.
+  const YM = $('meta[name="gp-metrika"]')?.content.trim() || "";
+  let ymReady = false;
+  function startMetrika() {
+    if (ymReady || !YM) return;
+    ymReady = true;
+    (function (m, e, t, r, i, k, a) {
+      m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
+      m[i].l = 1 * new Date();
+      k = e.createElement(t); a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a);
+    })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+    ym(YM, "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: false, defer: false });
+    if (accessGroup) ym(YM, "userParams", { group: accessGroup });
+  }
+  function track(event, params = {}) {
+    if (!ymReady) return;
+    const m = params.id && byId[params.id];
+    if (m) Object.assign(params, { title: m.title, section: secById[m.section]?.title || m.section });
+    try { ym(YM, "reachGoal", event, { ...params, group: accessGroup || "—" }); } catch {}
+  }
+  function initConsent() {
+    if (!YM) return;
+    const c = store.get("consent", null);
+    if (c === "yes") return startMetrika();
+    if (c === "no") return;
+    const bar = $("#cookie");
+    bar.hidden = false;
+    bar.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-consent]");
+      if (!b) return;
+      store.set("consent", b.dataset.consent);
+      bar.hidden = true;
+      if (b.dataset.consent === "yes") { startMetrika(); track("visit"); }
+    });
+  }
 
   function playerHTML(m) {
     const p = store.get("pos", {})[m.id];
@@ -506,7 +544,7 @@
     const d = audio.duration;
     if (isFinite(d)) for (const q of [25, 50, 75]) if (audio.currentTime / d * 100 >= q && !pl.marks.has(q)) { pl.marks.add(q); track("audio_progress", { id: pl.id, percent: q }); }
   });
-  audio.addEventListener("play", () => { track("audio_play", { id: pl.id }); syncPlayer(); });
+  audio.addEventListener("play", () => { if (audio.src !== SILENT && !pl.loading) track("audio_play", { id: pl.id }); syncPlayer(); });
   audio.addEventListener("pause", () => { savePos(); syncPlayer(); });
   audio.addEventListener("loadedmetadata", syncPlayer);
   audio.addEventListener("ended", () => {
@@ -543,10 +581,20 @@
       e.stopPropagation();
       const id = favBtn.dataset.fav;
       favorites.has(id) ? favorites.delete(id) : favorites.add(id);
+      track(favorites.has(id) ? "favorite_add" : "favorite_remove", { id });
       store.set("favorites", [...favorites]);
       renderChips(); renderResults();
-      if ($("#modal").open) openItem(id);
+      if ($("#modal").open) openItem(id, true);
       return;
+    }
+    const link = e.target.closest("a[href]");
+    if (link && /^https?:/.test(link.href) && !link.href.startsWith(location.origin)) {
+      const host = new URL(link.href).hostname.replace(/^www\./, "");
+      const inItem = $("#modal").open && link.closest("#modal") && $("#modalBody [data-fav]")?.dataset.fav;
+      if (inItem && link.closest(".modal__actions")) track("material_link", { id: inItem, host });
+      else if (host.endsWith("good-point.ru")) track("consult_click", inItem ? { id: inItem } : {});
+      else if (host === "t.me") track("telegram_click");
+      else if (inItem) track("host_link", { id: inItem, host });
     }
     const open = e.target.closest("[data-open]");
     if (open) { openItem(open.dataset.open); return; }
@@ -565,8 +613,14 @@
     }
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches(".card")) openItem(e.target.dataset.open); });
-  $("#search").addEventListener("input", (e) => { state.query = e.target.value.trim(); renderResults(); });
+  let searchTimer;
+  $("#search").addEventListener("input", (e) => {
+    state.query = e.target.value.trim(); renderResults();
+    clearTimeout(searchTimer);
+    if (state.query.length >= 3) searchTimer = setTimeout(() => track("search", { query: state.query.toLowerCase().slice(0, 60) }), 1500);
+  });
   $("#promo").addEventListener("click", async () => {
+    track("promo_copy");
     try { await navigator.clipboard.writeText("BAZA"); $("#promoHint").textContent = "скопировано ✓"; }
     catch { $("#promoHint").textContent = "промокод: BAZA"; }
   });
