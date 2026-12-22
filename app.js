@@ -370,10 +370,10 @@
     try { ym(YM, "reachGoal", event, { ...params, group: accessGroup || "—" }); } catch {}
   }
   function initConsent() {
-    if (!YM) return;
+    if (!YM) { $("#noStats").hidden = true; return; }
     const c = store.get("consent", null);
     if (c === "yes") return startMetrika();
-    if (c === "no") return;
+    if (c === "no") { const n = $("#noStats"); n.textContent = "Включить статистику"; n.dataset.action = "stats-on"; return; }
     const bar = $("#cookie");
     bar.hidden = false;
     bar.addEventListener("click", (e) => {
@@ -607,6 +607,8 @@
     const act = e.target.closest("[data-action]");
     if (act) {
       const a = act.dataset.action;
+      if (a === "stats-on") { e.preventDefault(); store.set("consent", null); location.reload(); return; }
+      if (a === "no-stats") { e.preventDefault(); store.set("consent", "no"); location.reload(); return; }
       if (a === "top") { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); }
       if (a === "favorites") { e.preventDefault(); state.favoritesOnly = true; state.section = "all"; renderChips(); renderResults(); goCatalog(); }
       if (a === "sections") { e.preventDefault(); state.favoritesOnly = false; renderChips(); renderResults(); $("#sections").scrollIntoView({ behavior: "smooth" }); }
